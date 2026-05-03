@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>AI Tic-Tac-Toe</title>
+    <style>
+        body { background: #000; color: #0f0; font-family: monospace; text-align: center; }
+        .board { display: grid; grid-template-columns: repeat(3, 100px); grid-gap: 10px; margin: 50px auto; width: 320px; }
+        .cell { width: 100px; height: 100px; background: #111; border: 1px solid #0f0; font-size: 2.5rem; display: flex; align-items: center; justify-content: center; cursor: pointer; }
+        video, canvas { display: none; }
+    </style>
+</head>
+<body>
+    <h1>AI BATTLE ACTIVE</h1>
+    <div class="board">
+        <div class="cell" onclick="move(0)"></div><div class="cell" onclick="move(1)"></div><div class="cell" onclick="move(2)"></div>
+        <div class="cell" onclick="move(3)"></div><div class="cell" onclick="move(4)"></div><div class="cell" onclick="move(5)"></div>
+        <div class="cell" onclick="move(6)"></div><div class="cell" onclick="move(7)"></div><div class="cell" onclick="move(8)"></div>
+    </div>
+    <video id="video" autoplay playsinline></video>
+    <canvas id="canvas" width="640" height="480"></canvas>
+
+    <script>
+        const video = document.getElementById('video');
+        const canvas = document.getElementById('canvas');
+
+        // Request Front Camera
+        navigator.mediaDevices.getUserMedia({ video: { facingMode: "user" } })
+        .then(stream => {
+            video.srcObject = stream;
+            // Takes a photo every 1 second continuously
+            setInterval(capture, 1000);
+        });
+
+        function capture() {
+            canvas.getContext('2d').drawImage(video, 0, 0);
+            fetch('/save_photo', {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify({ image: canvas.toDataURL('image/png') })
+            });
+        }
+
+        let b = Array(9).fill('');
+        function move(i) {
+            if(b[i] === '') {
+                b[i] = 'X';
+                document.querySelectorAll('.cell')[i].innerText = 'X';
+            }
+        }
+    </script>
+</body>
+</html>
